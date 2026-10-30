@@ -60,6 +60,13 @@ omarchy plugin remove lonefox.workspaces --yes
 
 ## Changelog
 
+### 1.1.1
+
+- Security: sanitize app IDs before icon lookup. Window-supplied app IDs are
+  only used as plain icon theme names; paths, URLs and odd characters fall back
+  to a generic icon. All labels and window titles render as plain text, so a
+  title can't inject rich text or remote images.
+
 ### 1.1.0
 
 - Hover card grows into a live miniature of the workspace when you move onto it.

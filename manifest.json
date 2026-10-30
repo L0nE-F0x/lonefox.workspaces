@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "lonefox.workspaces",
   "name": "Workspace Hover Cards",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "author": "L0nE-F0x",
   "description": "Workspace indicators with a rich hover card: app icons and window titles for each workspace, growing into a live miniature preview of the workspace you can click into.",
   "license": "MIT",

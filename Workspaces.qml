@@ -256,19 +256,56 @@ BarWidget {
     return s.replace(/\b\w/g, function (c) { return c.toUpperCase() })
   }
 
+  // Icon names that reach Quickshell.iconPath must be plain theme names.
+  // App IDs come from the window itself, so a client could name an absolute
+  // image path or URL and make the shared shell decode an arbitrary file.
+  // Only [A-Za-z0-9._+-], 1-128 chars, no leading dot, no "..": anything with
+  // a slash, backslash, tilde or colon (file:, qrc:, data:, image:) is rejected.
+  readonly property string fallbackIcon: "application-x-executable"
+
+  function safeIconName(name) {
+    var s = String(name || "")
+    if (!/^[A-Za-z0-9._+-]{1,128}$/.test(s)) return ""
+    if (s.charAt(0) === "." || s.indexOf("..") >= 0) return ""
+    return s
+  }
+
+  // Desktop entries are local files the user installed, and Omarchy webapp
+  // launchers legitimately point Icon= at a PNG under ~/.local/share. Accept a
+  // theme name, or an absolute .png/.svg path inside the system or user data
+  // dirs with no traversal; anything else falls back to the generic icon.
+  function safeEntryIcon(icon) {
+    var s = String(icon || "")
+    var named = root.safeIconName(s)
+    if (named.length > 0) return named
+    if (s.length > 512 || s.indexOf("..") >= 0 || s.indexOf("\\") >= 0) return ""
+    if (!/\.(png|svg)$/i.test(s)) return ""
+    var home = String(Quickshell.env("HOME") || "")
+    var okRoots = ["/usr/share/icons/", "/usr/share/pixmaps/", "/usr/share/applications/"]
+    if (home.length > 1) okRoots.push(home + "/.local/share/")
+    for (var i = 0; i < okRoots.length; i++) {
+      if (s.indexOf(okRoots[i]) === 0) return s
+    }
+    return ""
+  }
+
   function appIcon(tl) {
     var appId = root.toplevelAppId(tl)
     var entry = root.resolveEntry(tl)
 
     if (entry && entry.icon) {
-      var themed = Quickshell.iconPath(String(entry.icon), true)
-      if (themed && themed.length > 0) return themed
+      var entryIcon = root.safeEntryIcon(entry.icon)
+      if (entryIcon.length > 0) {
+        var themed = Quickshell.iconPath(entryIcon, true)
+        if (themed && themed.length > 0) return themed
+      }
     }
-    if (appId.length > 0) {
-      var direct = Quickshell.iconPath(appId.toLowerCase(), true)
+    var idName = root.safeIconName(appId.toLowerCase())
+    if (idName.length > 0) {
+      var direct = Quickshell.iconPath(idName, true)
       if (direct && direct.length > 0) return direct
     }
-    return Quickshell.iconPath("application-x-executable", true)
+    return Quickshell.iconPath(root.fallbackIcon, true)
   }
 
   // ------------------------------------------------------------- hovering --
@@ -747,6 +784,7 @@ BarWidget {
         }
 
         Text {
+          textFormat: Text.PlainText
           id: headerLabel
           text: "WORKSPACE " + (root.hoverId >= 0 ? root.hoverId : "")
           color: Color.popups.text
@@ -760,6 +798,7 @@ BarWidget {
         Item { Layout.fillWidth: true; Layout.preferredHeight: 1 }
 
         Text {
+          textFormat: Text.PlainText
           Layout.maximumWidth: Style.space(240)
           text: root.hintText
           color: (root.peekAmount > 0.55 && root.previewHint.length > 0)
@@ -838,6 +877,7 @@ BarWidget {
                   spacing: Style.space(1)
 
                   Text {
+                    textFormat: Text.PlainText
                     Layout.fillWidth: true
                     Layout.maximumWidth: Style.space(300)
                     text: row.appLabel
@@ -849,6 +889,7 @@ BarWidget {
                   }
 
                   Text {
+                    textFormat: Text.PlainText
                     Layout.fillWidth: true
                     Layout.maximumWidth: Style.space(300)
                     visible: text.length > 0 && text !== row.appLabel
@@ -877,6 +918,7 @@ BarWidget {
           }
 
           Text {
+            textFormat: Text.PlainText
             Layout.fillWidth: true
             visible: root.hoverCount === 0
             text: "Nothing running here"
@@ -927,6 +969,7 @@ BarWidget {
             color: Qt.rgba(0, 0, 0, 0.5)
 
             Text {
+              textFormat: Text.PlainText
               id: emptyLabel
               anchors.centerIn: parent
               text: "Nothing running here"
@@ -989,6 +1032,7 @@ BarWidget {
                 }
 
                 Text {
+                  textFormat: Text.PlainText
                   width: parent.width
                   visible: win.height > 48
                   text: root.appLabel(win.modelData)
