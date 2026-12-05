@@ -891,6 +891,7 @@ BarWidget {
         readonly property var workspace: root.workspaceById(modelData)
         readonly property bool occupied: workspace !== null && workspace.toplevels.values.length > 0
         readonly property bool shown: root.monitor !== null && root.monitor.activeWorkspace !== null && root.monitor.activeWorkspace.id === modelData
+        readonly property bool focusedHere: shown && root.monitor !== null && root.monitor.focused
         readonly property int slot: root.slotOf(modelData)
         required property int index
         readonly property bool firstGuest: root.blockOf(modelData) !== root.block && index > 0 && root.blockOf(root.workspaceIds()[index - 1]) === root.block
@@ -917,6 +918,23 @@ BarWidget {
         tooltipText: ""
 
         onTooltipHoveredChanged: root.noteHover(chip, chip.modelData)
+
+        // Marker behind the label: a filled block when this monitor has the
+        // keyboard, a hollow outline when it is only displaying the workspace.
+        // Ported from #2 by @kevzakaria.
+        Rectangle {
+          z: -1
+          anchors.fill: parent
+          anchors.topMargin: Style.space(3)
+          anchors.bottomMargin: Style.space(3)
+          visible: chip.shown
+          radius: Style.cornerRadius
+          color: chip.focusedHere
+                 ? Qt.rgba(chip.foreground.r, chip.foreground.g, chip.foreground.b, 0.18)
+                 : "transparent"
+          border.width: chip.focusedHere ? 0 : Math.max(1, Style.space(1) / 2)
+          border.color: Qt.rgba(chip.foreground.r, chip.foreground.g, chip.foreground.b, 0.45)
+        }
       }
     }
   }

@@ -68,6 +68,8 @@ omarchy plugin remove lonefox.workspaces --yes
   layout glyph (click it to cycle the layout, as Super + L does), the mouse
   wheel steps through workspaces, and `omarchy.workspaces refresh` is answered.
 - Chips follow the monitor they sit on instead of the globally focused workspace.
+- The chip of the workspace you're typing on gets a filled block, and a workspace
+  another monitor is only showing gets a hollow outline (from kevzakaria's #2).
 - Workspace focus goes through Omarchy's `o.workspaces.focus`.
 
 ### 1.1.1
